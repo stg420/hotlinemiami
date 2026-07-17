@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="pragma" content="no-cache"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    <title>HOTLINE MIAMI</title>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+        body { margin: 0; padding: 0; background: #000; color: #fff; font-family: 'Press Start 2P', monospace; overflow: hidden; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        canvas { display: block; border: none; image-rendering: pixelated; }
+        #loading-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; color: #ff0080; text-shadow: 2px 2px #00ffe5, -2px -2px #ffea00; z-index: 2; }
+    </style>
+</head>
+<body>
+
+<script>
+  // XHR Interception Logic
+  const OriginalXHR = window.XMLHttpRequest;
+  function InterceptedXHR() {
+    const xhr = new OriginalXHR();
+    let blocked = false;
+    const originalOpen = xhr.open;
+    xhr.open = function(method, url) {
+      blocked = (url.endsWith("steamon") || url.endsWith("achievements.dat") || url.endsWith("mask.tmp") || url.endsWith("surfaces") || url.endsWith("steamoff") || url.endsWith("skip") || url.endsWith("restartmusic") || url.endsWith("xbox") || url.endsWith("volume.dat") || url.endsWith("keyboard.dat") || url.endsWith("blood") || url.endsWith("alienware"));
+      return originalOpen.apply(this, arguments);
+    };
+    const originalSend = xhr.send;
+    xhr.send = function(body) {
+      if (blocked) {
+        setTimeout(() => {
+          this.readyState = 4; this.status = 404; this.statusText = "Not Found";
+          if (typeof this.onreadystatechange === "function") this.onreadystatechange();
+          if (typeof this.onload === "function") this.onload();
+        }, 0);
+        return;
+      }
+      return originalSend.apply(this, arguments);
+    };
+    return xhr;
+  }
+  window.XMLHttpRequest = function () { return new InterceptedXHR(); };
+</script>
+
+<div class="gm4html5_div_class" id="gm4html5_div_id">
+    <canvas id="canvas" width="1920" height="1080">
+        <p>Your browser doesn't support HTML5 canvas.</p>
+    </canvas>
+</div>
+
+<div id="loading-text">LOADING...</div>
+
+<script type="text/javascript">
+    // Pointing to your repository path
+    const gameFolder = "html5game/";
+    
+    window.onload = () => {
+        const script = document.createElement("script");
+        script.src = gameFolder + "HotlineMiami.js";
+        script.onload = () => {
+            GameMaker_Init();
+            setTimeout(() => {
+                document.getElementById("loading-text").style.display = "none";
+            }, 2000);
+        };
+        document.body.appendChild(script);
+    };
+</script>
+</body>
+</html>
